@@ -1,0 +1,140 @@
+import { LitElement, html, css } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+
+const PLAY_ARROW =
+    "public/assets/play_arrow_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+const STOP = "public/assets/stop_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+
+const NORMAL_BEAT = "public/assets/Normal.ogg";
+const ACCENT_BEAT = "public/assets/Accent.ogg";
+
+@customElement("top-toolbar")
+export default class TopToolbarElement extends LitElement {
+    @property({ type: Boolean })
+    playing: boolean = false;
+
+    @property({ type: Number })
+    tempo: number = 60;
+
+    @state()
+    metronomeInterval: number | undefined = undefined;
+
+    @property({ type: Number })
+    totalBeats: number = 4;
+
+    @state()
+    normalBeat: HTMLAudioElement = new Audio(NORMAL_BEAT);
+
+    @state()
+    accentBeat: HTMLAudioElement = new Audio(ACCENT_BEAT);
+
+    @property()
+    accentOn: boolean = false;
+
+    @state()
+    currentBeat: number = 0;
+
+    static styles = css`
+        :host {
+            background-color: var(--container);
+            padding: var(--base-unit);
+            display: flex;
+            flex-flow: row wrap;
+            gap: var(--base-unit);
+        }
+
+        * {
+            background-color: var(--background);
+            border: none;
+            border-radius: var(--base-unit);
+            padding: var(--base-unit);
+
+            font-family: "Inter", sans-serif;
+            font-optical-sizing: auto;
+            font-weight: 400;
+            text-align: center;
+            font-style: normal;
+        }
+
+        button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        img {
+            padding: 0;
+        }
+    `;
+
+    togglePlayPause() {
+        this.playing = !this.playing;
+
+        if (this.playing) {
+            this.playBeat();
+
+            this.metronomeInterval = setInterval(() => {
+                this.playBeat();
+            }, 60000 / this.tempo);
+        } else {
+            this.currentBeat = 0;
+            clearInterval(this.metronomeInterval);
+        }
+    }
+
+    toggleAccent() {
+        this.accentOn = !this.accentOn;
+        this.restartMetronome();
+    }
+
+    restartMetronome() {
+        this.togglePlayPause();
+        this.togglePlayPause();
+    }
+
+    playBeat() {
+        if (this.accentOn && this.currentBeat === 0) {
+            this.accentBeat.play();
+        } else {
+            this.normalBeat.play();
+        }
+
+        this.currentBeat = (this.currentBeat + 1) % this.totalBeats;
+    }
+
+    render() {
+        return html`
+            <button @click="${this.togglePlayPause}">
+                <img src="${this.playing ? STOP : PLAY_ARROW}" />
+            </button>
+            <input
+                type="number"
+                value="60"
+                min="1"
+                @input="${(event: { target: HTMLInputElement }) => {
+                    this.tempo = +event.target.value;
+                    this.restartMetronome();
+                }}"
+            />
+            <input
+                type="number"
+                value="4"
+                min="1"
+                @input="${(event: { target: HTMLInputElement }) => {
+                    this.totalBeats = +event.target.value;
+                    this.restartMetronome();
+                }}"
+            />
+            <button @click="${this.toggleAccent}">
+                ${this.accentOn ? "Accent Off" : "Accent On"}
+            </button>
+        `;
+    }
+}
+
+declare global {
+    interface HTMLElementTagNameMap {
+        "top-toolbar": TopToolbarElement;
+    }
+}
