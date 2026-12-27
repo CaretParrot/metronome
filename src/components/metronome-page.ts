@@ -2,14 +2,18 @@ import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 const PLAY_ARROW =
-    "public/assets/play_arrow_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
-const STOP = "public/assets/stop_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+    "assets/icons/play_arrow_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+const STOP = "assets/icons/stop_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+const EMPTY_STAR =
+    "assets/icons/star_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+const FILLED_STAR =
+    "assets/icons/star_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg";
 
-const NORMAL_BEAT = "public/assets/Normal.ogg";
-const ACCENT_BEAT = "public/assets/Accent.ogg";
+const NORMAL_BEAT = "assets/sounds/Normal.ogg";
+const ACCENT_BEAT = "assets/sounds/Accent.ogg";
 
-@customElement("top-toolbar")
-export default class TopToolbarElement extends LitElement {
+@customElement("metronome-page")
+export default class MetronomePageElement extends LitElement {
     @property({ type: Boolean })
     playing: boolean = false;
 
@@ -36,11 +40,18 @@ export default class TopToolbarElement extends LitElement {
 
     static styles = css`
         :host {
+            display: grid;
+            grid: auto / 1fr;
+            gap: var(--base-unit);
+        }
+
+        div {
             background-color: var(--container);
             padding: var(--base-unit);
             display: flex;
             flex-flow: row wrap;
             gap: var(--base-unit);
+            justify-content: center;
         }
 
         * {
@@ -71,13 +82,14 @@ export default class TopToolbarElement extends LitElement {
     togglePlayPause() {
         this.playing = !this.playing;
 
-        if (this.playing) {
+        if (this.playing && this.tempo > 0) {
             this.playBeat();
 
             this.metronomeInterval = setInterval(() => {
                 this.playBeat();
             }, 60000 / this.tempo);
         } else {
+            this.playing = false;
             this.currentBeat = 0;
             clearInterval(this.metronomeInterval);
         }
@@ -95,8 +107,12 @@ export default class TopToolbarElement extends LitElement {
 
     playBeat() {
         if (this.accentOn && this.currentBeat === 0) {
+            this.accentBeat.pause();
+            this.accentBeat.currentTime = 0;
             this.accentBeat.play();
         } else {
+            this.normalBeat.pause();
+            this.normalBeat.currentTime = 0;
             this.normalBeat.play();
         }
 
@@ -105,6 +121,7 @@ export default class TopToolbarElement extends LitElement {
 
     render() {
         return html`
+        <div>
             <button @click="${this.togglePlayPause}">
                 <img src="${this.playing ? STOP : PLAY_ARROW}" />
             </button>
@@ -112,6 +129,7 @@ export default class TopToolbarElement extends LitElement {
                 type="number"
                 value="60"
                 min="1"
+                required
                 @input="${(event: { target: HTMLInputElement }) => {
                     this.tempo = +event.target.value;
                     this.restartMetronome();
@@ -121,20 +139,32 @@ export default class TopToolbarElement extends LitElement {
                 type="number"
                 value="4"
                 min="1"
+                required
                 @input="${(event: { target: HTMLInputElement }) => {
                     this.totalBeats = +event.target.value;
                     this.restartMetronome();
                 }}"
             />
             <button @click="${this.toggleAccent}">
-                ${this.accentOn ? "Accent Off" : "Accent On"}
+                <img src="${this.accentOn ? EMPTY_STAR : FILLED_STAR}" />
             </button>
+            </div>
+            <div>
+            ${Array.from({ length: this.totalBeats }, (_v, k) => k).map(
+                (value) =>
+                    html`<div
+                        style="background-color: ${value === (this.currentBeat + this.totalBeats - 1) % this.totalBeats && this.playing ? "hsl(0, 0%, 90%)" : "var(--background)"}; color: ${value === (this.currentBeat + this.totalBeats - 1) % this.totalBeats && this.playing ? "var(--background)" : "hsl(0, 0%, 90%)"};"
+                    >
+                        ${value + 1}
+                    </div>`
+        )}
+        </div>
         `;
     }
 }
 
 declare global {
     interface HTMLElementTagNameMap {
-        "top-toolbar": TopToolbarElement;
+        "metronome-page": MetronomePageElement;
     }
 }

@@ -1,4 +1,5 @@
-import TopToolbarElement from "./components/top-toolbar.ts";
+import MetronomePageElement from "./components/metronome-page.ts";
 
-const topToolbar: TopToolbarElement = document.createElement("top-toolbar");
-document.body.appendChild(topToolbar);
+const metronome: MetronomePageElement =
+    document.createElement("metronome-page");
+document.body.appendChild(metronome);
