@@ -20,11 +20,14 @@ export default class MetronomePageElement extends LitElement {
     @property({ type: Number })
     tempo: number = 60;
 
-    @state()
-    metronomeInterval: number | undefined = undefined;
+    @property()
+    accentOn: boolean = false;
 
     @property({ type: Number })
     totalBeats: number = 4;
+
+    @state()
+    metronomeInterval: number | undefined = undefined;
 
     @state()
     normalBeat: HTMLAudioElement = new Audio(NORMAL_BEAT);
@@ -32,16 +35,13 @@ export default class MetronomePageElement extends LitElement {
     @state()
     accentBeat: HTMLAudioElement = new Audio(ACCENT_BEAT);
 
-    @property()
-    accentOn: boolean = false;
-
     @state()
     currentBeat: number = 0;
 
     static styles = css`
         :host {
-            display: grid;
-            grid: auto / 1fr;
+            display: flex;
+            flex-flow: row wrap;
             gap: var(--base-unit);
         }
 
@@ -64,7 +64,6 @@ export default class MetronomePageElement extends LitElement {
             font-optical-sizing: auto;
             font-weight: 400;
             text-align: center;
-            font-style: normal;
         }
 
         button {
@@ -121,44 +120,44 @@ export default class MetronomePageElement extends LitElement {
 
     render() {
         return html`
-        <div>
-            <button @click="${this.togglePlayPause}">
-                <img src="${this.playing ? STOP : PLAY_ARROW}" />
-            </button>
-            <input
-                type="number"
-                value="60"
-                min="1"
-                required
-                @input="${(event: { target: HTMLInputElement }) => {
-                    this.tempo = +event.target.value;
-                    this.restartMetronome();
-                }}"
-            />
-            <input
-                type="number"
-                value="4"
-                min="1"
-                required
-                @input="${(event: { target: HTMLInputElement }) => {
-                    this.totalBeats = +event.target.value;
-                    this.restartMetronome();
-                }}"
-            />
-            <button @click="${this.toggleAccent}">
-                <img src="${this.accentOn ? EMPTY_STAR : FILLED_STAR}" />
-            </button>
+            <div>
+                <button @click="${this.togglePlayPause}">
+                    <img src="${this.playing ? STOP : PLAY_ARROW}" />
+                </button>
+                <input
+                    type="number"
+                    value="60"
+                    min="1"
+                    required
+                    @input="${(event: { target: HTMLInputElement }) => {
+                        this.tempo = +event.target.value;
+                        this.restartMetronome();
+                    }}"
+                />
+                <input
+                    type="number"
+                    value="4"
+                    min="1"
+                    required
+                    @input="${(event: { target: HTMLInputElement }) => {
+                        this.totalBeats = +event.target.value;
+                        this.restartMetronome();
+                    }}"
+                />
+                <button @click="${this.toggleAccent}">
+                    <img src="${this.accentOn ? EMPTY_STAR : FILLED_STAR}" />
+                </button>
             </div>
             <div>
-            ${Array.from({ length: this.totalBeats }, (_v, k) => k).map(
-                (value) =>
-                    html`<div
-                        style="background-color: ${value === (this.currentBeat + this.totalBeats - 1) % this.totalBeats && this.playing ? "hsl(0, 0%, 90%)" : "var(--background)"}; color: ${value === (this.currentBeat + this.totalBeats - 1) % this.totalBeats && this.playing ? "var(--background)" : "hsl(0, 0%, 90%)"};"
-                    >
-                        ${value + 1}
-                    </div>`
-        )}
-        </div>
+                ${Array.from({ length: this.totalBeats }, (_v, k) => k).map(
+                    (value) =>
+                        html`<div
+                            style="background-color: ${value === (this.currentBeat + this.totalBeats - 1) % this.totalBeats && this.playing ? "var(--white)" : "var(--background)"}; color: ${value === (this.currentBeat + this.totalBeats - 1) % this.totalBeats && this.playing ? "var(--background)" : "var(--white)"};"
+                        >
+                            ${value + 1}
+                        </div>`
+                )}
+            </div>
         `;
     }
 }
