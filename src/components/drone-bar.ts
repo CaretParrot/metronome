@@ -23,7 +23,7 @@ export default class DroneBarElement extends LitElement {
         ["B", A4 * 2 ** (2 / 12)],
     ]);
 
-    @state()
+    @property({type: String})
     oscillatorsPlaying: OscillatorNode[] = [];
 
     @state()
