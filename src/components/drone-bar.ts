@@ -23,7 +23,7 @@ export default class DroneBarElement extends LitElement {
         ["B", A4 * 2 ** (2 / 12)],
     ]);
 
-    @property({type: String})
+    @property({ type: String })
     oscillatorsPlaying: OscillatorNode[] = [];
 
     @state()
@@ -68,7 +68,8 @@ export default class DroneBarElement extends LitElement {
             newDrone.start();
 
             this.oscillatorsPlaying.push(newDrone);
-            this.gain.gain.value = BASE_DRONE_VOLUME / this.oscillatorsPlaying.length;
+            this.gain.gain.value =
+                BASE_DRONE_VOLUME / this.oscillatorsPlaying.length;
         }
     }
 
