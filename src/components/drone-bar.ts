@@ -7,7 +7,7 @@ const BASE_DRONE_VOLUME = 0.4;
 
 @customElement("drone-bar")
 export default class DroneBarElement extends LitElement {
-    @state()
+    @property({ type: String })
     drones: Map<string, number> = new Map([
         ["C", A4 * 2 ** (-9 / 12)],
         ["Db", A4 * 2 ** (-8 / 12)],
@@ -27,10 +27,13 @@ export default class DroneBarElement extends LitElement {
     oscillatorsPlaying: OscillatorNode[] = [];
 
     @state()
-    audioCTX: AudioContext = new AudioContext();
+    oscillatorButtons: HTMLButtonElement[] = [];
 
     @state()
-    gain: GainNode = this.audioCTX.createGain();
+    audioCTX: AudioContext | undefined = undefined;
+
+    @state()
+    gain: GainNode | undefined = undefined;
 
     static styles = css`
         :host {
@@ -58,6 +61,14 @@ export default class DroneBarElement extends LitElement {
     `;
 
     playDrone(key: string) {
+        if (this.audioCTX === undefined) {
+            this.audioCTX = new AudioContext();
+        }
+
+        if (this.gain === undefined) {
+            this.gain = this.audioCTX.createGain();
+        }
+
         for (let i = -2; i <= 2; i++) {
             const newDrone = this.audioCTX.createOscillator();
 
@@ -78,6 +89,16 @@ export default class DroneBarElement extends LitElement {
             this.oscillatorsPlaying[this.oscillatorsPlaying.length - 1].stop();
             this.oscillatorsPlaying.pop();
         }
+
+        while (this.oscillatorButtons.length !== 0) {
+            this.oscillatorButtons[
+                this.oscillatorButtons.length - 1
+            ].style.backgroundColor = "var(--background)";
+            this.oscillatorButtons[
+                this.oscillatorButtons.length - 1
+            ].style.color = "var(--white)";
+            this.oscillatorButtons.pop();
+        }
     }
 
     render() {
@@ -96,7 +117,14 @@ export default class DroneBarElement extends LitElement {
 
         this.drones.forEach((_frequency, note) => {
             result.push(
-                html`<button @click="${() => this.playDrone(note)}">
+                html`<button
+                    @click="${(event: { target: HTMLButtonElement }) => {
+                        event.target.style.backgroundColor = "var(--white)";
+                        event.target.style.color = "var(--background)";
+                        this.oscillatorButtons.push(event.target);
+                        this.playDrone(note);
+                    }}"
+                >
                     ${note}
                 </button>`
             );
