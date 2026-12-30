@@ -27,10 +27,10 @@ export default class DroneBarElement extends LitElement {
     oscillatorsPlaying: OscillatorNode[] = [];
 
     @state()
-    audioCTX: AudioContext = new AudioContext();
+    audioCTX: AudioContext | undefined = undefined;
 
     @state()
-    gain: GainNode = this.audioCTX.createGain();
+    gain: GainNode | undefined = undefined;
 
     static styles = css`
         :host {
@@ -58,6 +58,14 @@ export default class DroneBarElement extends LitElement {
     `;
 
     playDrone(key: string) {
+        if (this.audioCTX === undefined) {
+            this.audioCTX = new AudioContext();
+        }
+
+        if (this.gain === undefined) {
+            this.gain = this.audioCTX.createGain();
+        }
+
         for (let i = -2; i <= 2; i++) {
             const newDrone = this.audioCTX.createOscillator();
 
