@@ -1,5 +1,5 @@
-import DroneBarElement from "./components/drone-bar.ts";
-import MetronomePageElement from "./components/metronome-page.ts";
+import DroneBarElement from "./components/drone-bar";
+import MetronomePageElement from "./components/metronome-page";
 
 const metronome: MetronomePageElement =
     document.createElement("metronome-page");
