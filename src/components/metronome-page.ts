@@ -12,19 +12,22 @@ const FILLED_STAR =
 const NORMAL_BEAT = "assets/sounds/Normal.ogg";
 const ACCENT_BEAT = "assets/sounds/Accent.ogg";
 
+const DEFAULT_TEMPO = 60;
+const DEFAULT_BEATS = 4;
+
 @customElement("metronome-page")
 export default class MetronomePageElement extends LitElement {
     @property({ type: Boolean })
     playing: boolean = false;
 
     @property({ type: Number })
-    tempo: number = +(localStorage.getItem("tempo") || 60);
+    tempo: number = +(localStorage.getItem("tempo") || DEFAULT_TEMPO);
 
     @property()
     accentOn: boolean = false;
 
     @property({ type: Number })
-    totalBeats: number = +(localStorage.getItem("beats") || 4);
+    totalBeats: number = +(localStorage.getItem("beats") || DEFAULT_BEATS);
 
     @state()
     metronomeInterval: number | undefined = undefined;
