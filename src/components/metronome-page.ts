@@ -15,8 +15,8 @@ const ACCENT_BEAT = "assets/sounds/Accent.ogg";
 const DEFAULT_TEMPO = 60;
 const DEFAULT_BEATS = 4;
 
-@customElement("metronome-page")
-export default class MetronomePageElement extends LitElement {
+@customElement("metronome-bar")
+export default class MetronomeBarElement extends LitElement {
     @property({ type: Boolean })
     playing: boolean = false;
 
@@ -81,7 +81,10 @@ export default class MetronomePageElement extends LitElement {
         }
     `;
 
-    togglePlayPause() {
+    /**
+     * Toggles the metronome. Does not trigger if the tempo value is invalid.
+     */
+    public togglePlayPause(): void {
         this.playing = !this.playing;
 
         if (this.playing && this.tempo > 0) {
@@ -97,17 +100,27 @@ export default class MetronomePageElement extends LitElement {
         }
     }
 
-    toggleAccent() {
+    /**
+     * Toggles the accent, restarting the metronome.
+     */
+    public toggleAccent(): void {
         this.accentOn = !this.accentOn;
         this.restartMetronome();
     }
 
-    restartMetronome() {
+    /**
+     * Restarts the metronome. If it was already playing, the metronome keeps playing. Otherwise,
+     * it clicks once and stays off.
+     */
+    public restartMetronome(): void {
         this.togglePlayPause();
         this.togglePlayPause();
     }
 
-    playBeat() {
+    /**
+     * Plays the correct beat and increments the beat counter.
+     */
+    private playBeat(): void {
         if (this.accentOn && this.currentBeat === 0) {
             this.accentBeat.pause();
             this.accentBeat.currentTime = 0;
@@ -121,7 +134,7 @@ export default class MetronomePageElement extends LitElement {
         this.currentBeat = (this.currentBeat + 1) % this.totalBeats;
     }
 
-    render() {
+    protected render() {
         return html`
             <div>
                 <button @click="${this.togglePlayPause}">
@@ -169,6 +182,6 @@ export default class MetronomePageElement extends LitElement {
 
 declare global {
     interface HTMLElementTagNameMap {
-        "metronome-page": MetronomePageElement;
+        "metronome-bar": MetronomeBarElement;
     }
 }

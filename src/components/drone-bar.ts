@@ -60,7 +60,11 @@ export default class DroneBarElement extends LitElement {
         }
     `;
 
-    playDrone(key: string) {
+    /**
+     * Plays the correct drone based on the key at 5 octaves.
+     * Starts the AudioContext here rather than on render to avoid a blocked request.
+     */
+    public playDrone(key: string): void {
         if (this.audioCTX === undefined) {
             this.audioCTX = new AudioContext();
         }
@@ -84,7 +88,11 @@ export default class DroneBarElement extends LitElement {
         }
     }
 
-    stopAllDrones() {
+    /**
+     * Stops all drones by stopping all playing oscillators and resetting the background color of 
+     * all oscillator buttons.
+     */
+    public stopAllDrones(): void {
         while (this.oscillatorsPlaying.length !== 0) {
             this.oscillatorsPlaying[this.oscillatorsPlaying.length - 1].stop();
             this.oscillatorsPlaying.pop();
@@ -101,7 +109,7 @@ export default class DroneBarElement extends LitElement {
         }
     }
 
-    render() {
+    protected render() {
         this.audioCTX = new AudioContext();
         this.gain = this.audioCTX.createGain();
         this.gain.gain.value = 1;
