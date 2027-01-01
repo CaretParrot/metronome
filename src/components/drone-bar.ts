@@ -67,10 +67,13 @@ export default class DroneBarElement extends LitElement {
     public playDrone(key: string): void {
         if (this.audioCTX === undefined) {
             this.audioCTX = new AudioContext();
+            
         }
 
         if (this.gain === undefined) {
             this.gain = this.audioCTX.createGain();
+            this.gain.gain.value = 1;
+            this.gain.connect(this.audioCTX.destination);
         }
 
         for (let i = -2; i <= 2; i++) {
@@ -89,7 +92,7 @@ export default class DroneBarElement extends LitElement {
     }
 
     /**
-     * Stops all drones by stopping all playing oscillators and resetting the background color of 
+     * Stops all drones by stopping all playing oscillators and resetting the background color of
      * all oscillator buttons.
      */
     public stopAllDrones(): void {
@@ -110,10 +113,7 @@ export default class DroneBarElement extends LitElement {
     }
 
     protected render() {
-        this.audioCTX = new AudioContext();
-        this.gain = this.audioCTX.createGain();
-        this.gain.gain.value = 1;
-        this.gain.connect(this.audioCTX.destination);
+        
 
         let result: HTMLTemplateResult[] = [];
 
